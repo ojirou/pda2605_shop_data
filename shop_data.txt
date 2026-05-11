@@ -1,0 +1,15 @@
+Excel.LaunchExcel.LaunchAndOpenUnderExistingProcess Path: $'''C:\\Users\\user\\Downloads\\Youtube動画用練習用ブック※変更厳禁\\売上データ.xlsx''' Visible: True ReadOnly: False UseMachineLocale: False Instance=> ExcelInstance
+Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: ExcelInstance Name: $'''支店一覧'''
+Excel.ReadFromExcel.ReadCells Instance: ExcelInstance StartColumn: $'''A''' StartRow: 1 EndColumn: $'''A''' EndRow: 5 GetCellContentsMode: Excel.GetCellContentsMode.TypedValues FirstLineIsHeader: True RangeValue=> ExcelData
+Excel.SetActiveWorksheet.ActivateWorksheetByName Instance: ExcelInstance Name: $'''売上データ'''
+LOOP FOREACH ShopName IN ExcelData
+    Excel.ClearFilterFromExcel.ClearFilterWorksheet Instance: ExcelInstance
+    Excel.FilterCellsFromExcel.FilterSimpleWorksheet Instance: ExcelInstance Column: $'''H''' SimpleFilterValues: [ShopName]
+    Excel.LaunchExcel.LaunchUnderExistingProcess Visible: True UseMachineLocale: False Instance=> newExcelBook
+    Excel.CopyCellsFromExcel.CopyAllCells Instance: ExcelInstance
+    Excel.PasteCellsToExcel.PasteAt Instance: newExcelBook Column: $'''A''' Row: 1
+    Excel.RenameWorksheet.RenameWorksheetWithIndex Instance: newExcelBook Index: 1 NewName: $'''%ShopName%支店'''
+    Excel.CloseExcel.CloseAndSaveAs Instance: newExcelBook DocumentFormat: Excel.ExcelFormat.OpenXmlWorkbook DocumentPath: $'''C:\\Users\\user\\Downloads\\Youtube動画用練習用ブック※変更厳禁\\各支店データ\\%ShopName%支店売上データ.xlsx'''
+END
+Excel.CloseExcel.Close Instance: ExcelInstance
+Display.ShowMessageDialog.ShowMessage Message: $'''分割して保存完了しました''' Icon: Display.Icon.None Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: False ButtonPressed=> ButtonPressed
